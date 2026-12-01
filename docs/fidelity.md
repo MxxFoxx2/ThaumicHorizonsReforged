@@ -1,15 +1,15 @@
 # Fidelity
 
-## Stock TC4R 1.1.3 compatibility profile
+## Current upstream TC4R source profile (Minecraft 26.3)
 
-The supported public host is official Thaumcraft 4: Reforged 1.1.3 for Minecraft 26.3 (tag `26.3`, commit `99499a8ef6cf9af0efa6a93a058ea56a42a0e7b2`). THR no longer requires the separate add-on API fork.
+Current TH:R `main` is built against the official upstream repository `notlikethiss/thaumcraft-4-reforged` at commit [`a99e5083fafe27133e987bbdfa98d81b360ccb55`](https://github.com/notlikethiss/thaumcraft-4-reforged/commit/a99e5083fafe27133e987bbdfa98d81b360ccb55), which includes the additive APIs merged in [PR #75](https://github.com/notlikethiss/thaumcraft-4-reforged/pull/75). The already-published TH:R 0.1.0 artifacts remain paired with the older public TC4R `26.3` tag at commit `99499a8ef6cf9af0efa6a93a058ea56a42a0e7b2`; that binary does not contain these hooks.
 
-- **TH golems:** material health, armor, speed, water behavior, strength, carry capacity, upgrade-slot count, texture and regeneration delay are supplied by TH's own `GolemMaterialTH` and narrow compatibility mixins. The host's stock golems are not modified.
-- **Transduction Amplifier:** automatic conversion of the aura node to a Vortex when more than three transducers are active is disabled when the host lacks `NodeTransducerBlockEntity.stopForVortexConversion()`. Replacing the node without stopping the running transducer would be unsafe; the normal amplifier behavior remains available.
-- **Optional extensions:** machine-beam FX and the Creature Infusion research-page extension are not present in official TC4R 1.1.3. Their adapters safely no-op when unavailable. No active TH content definition currently uses either extension.
-- **Wand recognition:** TH supplies an adapter mixin so the official host's wand checks recognize the TH disposable wand as a `WandItem` subclass.
+- **TH golems:** `EntityGolemTH` maps the 16 TH materials from `GolemMaterialTH` into upstream `GolemStats` and overrides `getGolemTexture()`. The native TC4R base entity and renderer use those hooks for health, armor, speed, water behavior, strength, carry capacity, upgrade slots, regeneration and texture. No TH-specific golem compatibility mixins remain.
+- **Transduction Amplifier:** the overload path can now call the native `NodeTransducerBlockEntity.stopForVortexConversion()` before replacing the energized node with a Vortex. This preserves the safe handoff required to avoid the transducer later disturbing the Vortex; the in-world conversion and save/reload scenario still require runtime verification.
+- **Optional extensions:** machine-beam FX and the Creature Infusion research-page extension remain absent from the pinned upstream API. Their adapters safely no-op when unavailable; no active TH content definition currently requires them.
+- **Wand recognition:** upstream `Wands.isWand(ItemStack)` recognizes any `WandItem` subclass, including the TH disposable wand. The TH recognition injection is removed; its separate no-recharge mixins remain.
 
-These are compatibility adaptations, not claims of full visual or in-game acceptance. See [verification.md](verification.md) for the remaining runtime checks.
+These are source/API compatibility facts, not claims of full visual or in-game acceptance. See [verification.md](verification.md) for the remaining runtime checks.
 
 
 Known deviations and incomplete port areas relative to the 1.7.10 reference. Unlisted behavior has not necessarily been exhaustively verified as 1:1.
@@ -269,7 +269,7 @@ Recipe-key conventions (TC4R's `TcRecipes` map requires unique keys): multi-vari
 
 - The 40 recipe pages use the official host's standard `ResearchPage.Image` records as stable marker IDs under `textures/misc/creature_page/<research>/<index>.png` and `textures/misc/self_page/<research>/<index>.png`.
 - `CreatureInfusionResearchPageMixin` resolves each marker against `ThInfusionRecipes` and draws the result title, aspect costs, catalyst icons and instability. The marker pages are rendered by TH client code; they do not depend on the optional fork-only `ResearchPage.CreatureInfusion` type.
-- This renderer still requires live-client visual acceptance on official TC4R 1.1.3.
+- This renderer still requires live-client visual acceptance on the pinned upstream TC4R source revision.
 
 ## Curative Vat research structure
 

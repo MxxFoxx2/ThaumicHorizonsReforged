@@ -87,11 +87,6 @@ public final class TcReforgedPort {
     }
 
     public static void logCompatibility() {
-        if (!hasMethod(NodeTransducerBlockEntity.class, "stopForVortexConversion")) {
-            ThaumicHorizons.LOGGER.warn(
-                "TC4R compatibility: the stock host lacks NodeTransducerBlockEntity.stopForVortexConversion; "
-                    + "Transduction Amplifier automatic multi-transducer-to-Vortex conversion is disabled.");
-        }
         if (!hasMethod(thaumcraft.fx.FxProxy.class, "machineBeam", Level.class, BlockPos.class,
                 net.minecraft.world.phys.Vec3.class, net.minecraft.world.phys.Vec3.class,
                 int.class, float.class, int.class)) {
@@ -539,15 +534,8 @@ public final class TcReforgedPort {
             if (!(level.getBlockEntity(transducerPos) instanceof NodeTransducerBlockEntity transducer)) {
                 return false;
             }
-            try {
-                NodeTransducerBlockEntity.class.getMethod("stopForVortexConversion").invoke(transducer);
-                return true;
-            } catch (NoSuchMethodException ignored) {
-                return false;
-            } catch (ReflectiveOperationException exception) {
-                ThaumicHorizons.LOGGER.error("Failed to stop TC4R node transducer before Vortex conversion", exception);
-                return false;
-            }
+            transducer.stopForVortexConversion();
+            return true;
         }
     }
 
@@ -584,7 +572,7 @@ public final class TcReforgedPort {
                     net.minecraft.world.phys.Vec3.class, net.minecraft.world.phys.Vec3.class,
                     int.class, float.class, int.class).invoke(proxy, level, key, from, to, color, width, type);
             } catch (NoSuchMethodException ignored) {
-                // This optional visual extension is absent from stock TC4R 1.1.3.
+                // This optional visual extension is absent from the pinned upstream TC4R API.
             } catch (ReflectiveOperationException exception) {
                 throw new IllegalStateException("Failed to invoke optional TC4R machine-beam FX", exception);
             }
@@ -602,7 +590,7 @@ public final class TcReforgedPort {
             try {
                 thaumcraft.fx.FxProxy.class.getMethod(method, parameterTypes).invoke(fx(), arguments);
             } catch (NoSuchMethodException ignored) {
-                // Optional FX extensions are not part of the public stock TC4R 1.1.3 API.
+                // Optional FX extensions are not part of the pinned upstream TC4R API.
             } catch (ReflectiveOperationException exception) {
                 ThaumicHorizons.LOGGER.error("Failed to invoke optional TC4R FX extension: {}", method, exception);
             }

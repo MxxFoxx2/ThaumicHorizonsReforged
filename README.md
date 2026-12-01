@@ -9,11 +9,11 @@ Unofficial port of **Thaumic Horizons** (Minecraft 1.7.10, by Kentington; mainta
 The goal is to recreate the original gameplay 1:1: creature infusion and morphing, player self-infusions, the Vat, souls and the blood system, TH golems, arcane lenses, boats and mounts, clouds and spikes, and the pocket plane. Logic, numbers, recipes, and texts are ported from the original sources; intentional deviations are documented in [docs/fidelity.md](docs/fidelity.md) — most notably the player-invisibility infusion is reimplemented without the original sync/render bug.
 
 > [!WARNING]
-> **Official host compatibility:** Thaumic Horizons: Reforged `0.1.0` targets the public [Thaumcraft 4: Reforged 1.1.3 release for Minecraft 26.3](https://github.com/notlikethiss/thaumcraft-4-reforged/releases/tag/26.3), pinned to commit [`99499a8`](https://github.com/notlikethiss/thaumcraft-4-reforged/commit/99499a8ef6cf9af0efa6a93a058ea56a42a0e7b2). No custom TC4R fork is required.
+> **Published TH:R 0.1.0 compatibility:** the released `0.1.0` builds target the public [Thaumcraft 4: Reforged 1.1.3 release for Minecraft 26.3](https://github.com/notlikethiss/thaumcraft-4-reforged/releases/tag/26.3), pinned to commit [`99499a8`](https://github.com/notlikethiss/thaumcraft-4-reforged/commit/99499a8ef6cf9af0efa6a93a058ea56a42a0e7b2). Those already-published TH:R jars remain paired with that TC4R release.
 >
-> **Known compatibility limitation:** on the official host, the Transduction Amplifier's automatic multi-transducer-to-Vortex conversion is disabled. Stock TC4R does not expose the API hook needed to safely stop the transducer before replacing its node. Other Transduction Amplifier behavior remains enabled.
+> **Current `main` development target:** TH:R now builds against the official upstream TC4R source at commit [`a99e508`](https://github.com/notlikethiss/thaumcraft-4-reforged/commit/a99e5083fafe27133e987bbdfa98d81b360ccb55), which includes the additive APIs merged in [TC4R PR #75](https://github.com/notlikethiss/thaumcraft-4-reforged/pull/75). The published `1.1.3-26.3` binary at `99499a8` predates those APIs and is not compatible with current TH:R `main`; use the pinned upstream source checkout until TC4R publishes a matching binary. This is the upstream repository, not a separate TH-specific fork.
 >
-> TH golem materials, material-specific attributes, upgrade slots, textures and regeneration intervals are adapted locally. Optional TC4R machine-beam FX and Creature Infusion research-page extensions are not available on stock TC4R; the current TH content tree does not use those extensions.
+> Current `main` uses TC4R's native `GolemStats` / `getGolemTexture()` hooks and wand recognition, and the Transduction Amplifier's multi-transducer-to-Vortex conversion is enabled through the native safe-stop API. Optional machine-beam FX and Creature Infusion research-page extensions remain unavailable and are not used by active TH content.
 >
 > **Early public release (pre-1.0):** this is a regular 0.x release, not the 1.0.0 stability milestone. Broad gameplay, multiplayer, save/reload and visual acceptance coverage is incomplete. Pocket Plane is especially not yet validated as a complete playable dimension. Back up worlds before testing.
 
@@ -21,7 +21,8 @@ The goal is to recreate the original gameplay 1:1: creature infusion and morphin
 
 | Minecraft | NeoForge | Thaumcraft 4: Reforged | Status |
 | --- | --- | --- | --- |
-| 26.3 | 26.3.0.57-beta | 1.1.3 (official `26.3` release) | [`0.1.0` published](https://github.com/MxxFoxx2/ThaumicHorizonsReforged/releases/tag/v0.1.0%2Bmc26.3); one host-dependent feature disabled |
+| 26.3 (released) | 26.3.0.57-beta | 1.1.3 (official `26.3` tag, `99499a8`) | [`0.1.0` published](https://github.com/MxxFoxx2/ThaumicHorizonsReforged/releases/tag/v0.1.0%2Bmc26.3); release build retains the host-specific conversion limitation |
+| 26.3 (`main`) | 26.3.0.57-beta | 1.1.3 upstream source (`a99e508`) | Current development target; CI builds the pinned source snapshot; no matching upstream binary release yet |
 | 26.1.2 | 26.1.2.122 | 1.1.3 | [`0.1.0` published](https://github.com/MxxFoxx2/ThaumicHorizonsReforged/releases/tag/v0.1.0%2Bmc26.1.2); build/JUnit/startup pass; gameplay acceptance open |
 | 1.21.1 | 21.1.256 | 1.1.3 | [`0.1.0` published](https://github.com/MxxFoxx2/ThaumicHorizonsReforged/releases/tag/v0.1.0%2Bmc1.21.1); build/static/startup pass; gameplay acceptance open |
 
@@ -42,12 +43,16 @@ The goal is to recreate the original gameplay 1:1: creature infusion and morphin
 
 ## Installation
 
+The steps below install the already-published TH:R `0.1.0` release. They do not describe the newer source target used by the current `main` branch.
+
 1. Create a **Minecraft 26.3** profile with **NeoForge 26.3.0.57-beta**.
 2. Install **TerraBlender 26.3-26.3.0.0.9** (required by TC4R).
 3. Install the official [Thaumcraft 4: Reforged 1.1.3 release for Minecraft 26.3](https://github.com/notlikethiss/thaumcraft-4-reforged/releases/tag/26.3). Use the published `thaumcraft-4-reforged-1.1.3-26.3.jar` from that release.
 4. Drop `thaumic-horizons-reforged-0.1.0-26.3.jar` into the same `mods` folder.
 
-The compatibility build is tested against official TC4R commit [`99499a8`](https://github.com/notlikethiss/thaumcraft-4-reforged/commit/99499a8ef6cf9af0efa6a93a058ea56a42a0e7b2). A custom TC4R build is no longer required.
+The published TH:R `0.1.0` jar is tested against official TC4R commit [`99499a8`](https://github.com/notlikethiss/thaumcraft-4-reforged/commit/99499a8ef6cf9af0efa6a93a058ea56a42a0e7b2). No custom TC4R fork is required for that release.
+
+For current `main` development, clone the official [TC4R repository](https://github.com/notlikethiss/thaumcraft-4-reforged) as the sibling directory `../thaumcraft-4-reforged`, check out exact commit [`a99e508`](https://github.com/notlikethiss/thaumcraft-4-reforged/commit/a99e5083fafe27133e987bbdfa98d81b360ccb55), then build TH:R. The composite build in `settings.gradle` substitutes that source project for the published dependency. Do not use the older `1.1.3-26.3` binary with this branch.
 
 ## Configuration
 
