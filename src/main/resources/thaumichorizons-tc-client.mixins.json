@@ -8,7 +8,6 @@
   "client": [
     "DisplayPageAccessor",
     "PlanarGatewayResearchPageMixin",
-    "GolemRendererTHMixin",
     "CreatureInfusionResearchPageMixin"
   ],
   "injectors": {

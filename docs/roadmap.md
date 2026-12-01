@@ -10,7 +10,7 @@ Baseline snapshot captured on 2026-11-19 at `main` commit [`f601cfb`](https://gi
 - The main content pass includes 20 creature types, their AI and infusion recipes; golems, lenses, foci; machines; souls, blood and Vat systems.
 - Nine menu types are registered: Case, Vat, Soul Sieve, Inspiratron, Soulforge, Blood Infuser, Injector, Fingers and Vis Dynamo.
 - Entity renderers are registered for the 20 creature types plus AlchemitePrimed and the TH golem. Node Monitor has a dedicated block-entity renderer. Familiar has a dedicated cutout hat layer built from the original `ModelFamiliar` geometry. The Vat now has a block-entity renderer for the original five-part 3×3 shell (base, water, glass, top and hatch) using the shipped 512×512 atlas, plus a client-only NBT-backed preview for a contained non-player creature. Its blocks use invisible vanilla render shapes to avoid duplicate cubes. The infusion matrix renderer also draws eight rotating/wobbling cubes, an emissive pulse and the additive mode-2 halo. Explicit blockstate selectors cover Vat variants 10–11 and VatSolid variants 4–7. Normal/revived Effigy previews and the floating sample-item preview now have source render paths; the mode-1 dissolve fade and all live-client appearance checks remain open.
-- The TC4R FX adapter `TcFx` delegates to the fork's `FxProxy`. Legacy machine, Vortex, Portal and stabilizer renderers now have modern implementations; exact visual parity and runtime scenarios still need checks.
+- The TC4R FX adapter `TcFx` delegates to upstream's `FxProxy`. Legacy machine, Vortex, Portal and stabilizer renderers now have modern implementations; exact visual parity and runtime scenarios still need checks.
 
 ## Recent content additions
 
@@ -56,7 +56,7 @@ Still pending: live verification of generated terrain layers/caves/pockets, slot
 1. **Run the six-scenario prerelease smoke gate in `docs/verification.md`.** This replaces the old requirement to complete Gate 1/Gate 2 and every variant-specific check. Fix crashes, world loss, duplication and broken core loops first.
 2. **Automate repeatable high-risk scenarios.** Prefer the existing JUnit and command-line tools where they can exercise the behavior. Add runtime integration automation only when those cannot cover the scenario; do not recreate the exhaustive manual matrix as an equally large test suite.
 3. **Use targeted, issue-driven verification.** When changing a subsystem or receiving a report, check the relevant entries in the unverified behavior inventory. Exhaustive variant coverage and exact 1.7.10 visual comparison are optional parity work, not standing prerelease blockers.
-4. **Move required add-on hooks into published TC4R.** Remove the custom-fork installation requirement only after the upstream artifact contains and validates the required APIs.
+4. **Track the upstream add-on API release.** The required golem, wand-recognition and transducer-stop hooks have merged into upstream TC4R via PR #75 and are pinned for TH:R `main` at `a99e5083fafe27133e987bbdfa98d81b360ccb55`. Until TC4R publishes a matching binary, CI and local development build against that exact official source snapshot; the released TH:R 0.1.0 artifacts continue to use the older `26.3` tag.
 5. **Defer backports until 26.3 stabilizes.** The `mc/26.1.2` and `mc/1.21.1` branches have independent release gates and do not block 26.3 prereleases.
 
 ## Verification / CI status

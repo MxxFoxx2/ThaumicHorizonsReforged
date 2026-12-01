@@ -2,7 +2,7 @@
 
 ## Dependency and source of truth
 
-The local development setup uses a composite build of the sibling repository through `includeBuild('../thaumcraft-4-reforged')` in `settings.gradle`. The supported host is the official TC4R 1.1.3 Minecraft 26.3 release, tag `26.3`, pinned to commit `99499a8ef6cf9af0efa6a93a058ea56a42a0e7b2`. CI checks out that exact public revision. Keep the sibling checkout on the same tag when building locally.
+The local development setup uses a composite build of the official upstream sibling repository through `includeBuild('../thaumcraft-4-reforged')` in `settings.gradle`. Current TH:R `main` is pinned to source commit [`a99e5083fafe27133e987bbdfa98d81b360ccb55`](https://github.com/notlikethiss/thaumcraft-4-reforged/commit/a99e5083fafe27133e987bbdfa98d81b360ccb55), which contains the additive hooks merged in [PR #75](https://github.com/notlikethiss/thaumcraft-4-reforged/pull/75). CI checks out and verifies this exact SHA; keep the sibling checkout on it when building locally. This is an upstream source snapshot, not yet a matching published TC4R binary. The public `26.3` tag at `99499a8ef6cf9af0efa6a93a058ea56a42a0e7b2` remains the host baseline for already-published TH:R 0.1.0 jars and lacks the APIs needed by current `main`.
 
 For old Thaumcraft item and block metadata, use TC4R's `tools/data/id_map.json` rather than semantic guesses.
 
@@ -12,21 +12,20 @@ For old Thaumcraft item and block metadata, use TC4R's `tools/data/id_map.json` 
 2. If the call is a plain public TC4R API (allowlisted in `tools/check_seams.py`), call TC4R directly from gameplay code.
 3. Keep TC4R-specific lookups, effects, blocks, internal objects and mixins in `compat/tc/`.
 4. A direct import in gameplay code is allowed only if the type is intentionally exposed in `THAUMCRAFT_API` in `tools/check_seams.py`. Before adding an exception, explain why it is public add-on API and why an adapter is unsuitable.
-5. TC4R is a required dependency, but optional host extensions must be capability-checked. Prefer a safe no-op or disabling only the dependent feature over linking directly against a fork-only method.
+5. TC4R is a required dependency. Use the pinned public add-on APIs directly when they are part of the supported source revision; retain capability checks and safe no-ops only for genuinely optional extensions such as machine-beam FX and the Creature Infusion page type.
 
 ## TH golem compatibility
 
-- Stock TC4R 1.1.3 exposes `GolemBase.getGolemStrength()`, `getCarryLimit()`, `configure()`, `aiStep()` and `fireImmune()`, but does not expose the fork-only `GolemStats`, `golemStats()` or `getGolemTexture()` contract.
-- `EntityGolemTH` owns its `GolemMaterialTH` values and overrides the public host methods for strength, carry capacity, health, armor and fire immunity. `GolemMaterialStatsMixin` adapts movement speed, water behavior, upgrade-slot count and per-material regeneration delay on the base golem tick/configuration path.
-- `GolemRendererTHMixin` applies the material texture and any additional TH upgrade slots to the official renderer. These mixins are scoped to TH entities and leave stock golems unchanged.
+- The pinned upstream API exposes `GolemStats`, `GolemBase.golemStats()` and `GolemBase.getGolemTexture()`. `EntityGolemTH` maps its own `GolemMaterialTH` values into the native stats record, including health, armor, speed, fire resistance, upgrade slots, carry capacity, regeneration, strength and water-heavy behavior.
+- TC4R's base golem and renderer consume those overridable accessors for attributes, movement, regeneration, upgrade slots and texture. Stock golems retain their default `GolemType` values; the TH-specific `GolemMaterialStatsMixin` and `GolemRendererTHMixin` are no longer needed and are removed.
 
 ## Optional host extensions
 
-- The official host has no `NodeTransducerBlockEntity.stopForVortexConversion()`. TH checks for this method reflectively; the automatic multi-transducer-to-Vortex conversion runs only when the host can safely stop the transducer. On stock TC4R 1.1.3 that one conversion path is disabled.
-- The official host has no `FxProxy.machineBeam(...)`; the optional adapter is a no-op when the method is absent.
+- `NodeTransducerBlockEntity.stopForVortexConversion()` is now a native upstream API. TH calls it directly before replacing an energized node with a Vortex, so the automatic multi-transducer conversion path is enabled without reflection.
+- The pinned upstream source still does not expose `FxProxy.machineBeam(...)`; the optional adapter remains a no-op when that method is absent.
 - Creature and self-infusion recipe pages use the stock `ResearchPage.Image` type as a marker and are rendered client-side by TH. The optional `ResearchPage.creatureInfusion(String)` extension is not required or used by active TH research definitions.
 - `ResearchItem.requireInfusionResearch()` is not needed at runtime: TH reproduces its behavior in the adapter by adding the hidden `INFUSION` parent for research items with infusion pages.
-- `Wands.isWand(ItemStack)` in stock TC4R only recognizes the built-in wand item. TH's TC4R compatibility mixin restores the add-on contract by recognizing any `WandItem` subclass, which includes the TH disposable wand.
+- `Wands.isWand(ItemStack)` now recognizes any `WandItem` subclass in upstream TC4R. The disposable TH wand therefore needs no recognition mixin; `WandsRechargeMixin` remains only for its no-recharge behavior.
 
 ## Host API details worth preserving
 
@@ -45,16 +44,17 @@ Until the host provides a required native hook, TH may implement it through a mi
 - Avoid changing host behavior when TH is absent.
 - When TC4R gains the equivalent native hook, replace the mixin with the native API while keeping TH gameplay interfaces stable where possible.
 
-## Working with the TC4R fork
+## Working with upstream TC4R
 
 - Prefer additive-only API changes; preserve behavior when TH is absent.
-- Document new add-on-facing API in the fork's `docs/ADDON_API.md`.
-- Build against the official `26.3` tag in the local composite checkout and confirm CI pins the same revision.
+- Document new add-on-facing API in upstream `docs/ADDON_API.md`.
+- Build against the exact upstream source commit `a99e5083fafe27133e987bbdfa98d81b360ccb55` in the local composite checkout and confirm CI pins the same SHA.
 - Changes to `notlikethiss/thaumcraft-4-reforged` upstream require explicit user direction.
 
 ## Current add-on hooks and public API
 
-- Verified against official `notlikethiss/thaumcraft-4-reforged` tag `26.3` / commit `99499a8ef6cf9af0efa6a93a058ea56a42a0e7b2`.
+- Verified against official upstream source `notlikethiss/thaumcraft-4-reforged` commit `a99e5083fafe27133e987bbdfa98d81b360ccb55` (after PR #75); the published `26.3` tag remains the older TH:R 0.1.0 release baseline.
+- Native add-on hooks now used by TH:R: `Wands.isWand(ItemStack)`, `GolemBase.golemStats()`, `GolemBase.getGolemTexture()` and `NodeTransducerBlockEntity.stopForVortexConversion()`. `GolemStats` is included in the `THAUMCRAFT_API` seam allowlist.
 - Public scan API used by Scholar lens: `ScanManager` and `ScanKind`. The TH `LensScanPayload` independently revalidates goggles/lens, range and target on the server; no TC4R client networking is imported.
 - Public rendering helpers allowed for legacy machine renderers: `FacingQuads`, `ModelBoxGeometry`, `TcRenderTypes`, `EntityQuadSink`, `VertexQuadSink`, `WorldRendering` and `WardedRendering`. These are used only from `client/` and cover the original scanner, crystal, brain/jar and halo geometry without a second rendering convention.
 - `WandsRechargeMixin` and `VisStorageRechargeMixin` reject positive recharge and return no room for TH disposable wands. They do not change base wand behavior or require TC4R edits.

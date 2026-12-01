@@ -7,7 +7,7 @@
 Thaumic Horizons: Reforged — порт Thaumic Horizons из Minecraft 1.7.10 на современный Minecraft/NeoForge как дополнение для Thaumcraft 4: Reforged (TC4R).
 
 - Текущая цель: Minecraft 26.3, NeoForge 26.3.0.57-beta, Java 25. Перед работой сверяй версии в `gradle.properties`.
-- TC4R — обязательная зависимость. Поддерживаемая версия: официальный TC4R 1.1.3 для Minecraft 26.3, tag `26.3`, commit `99499a8ef6cf9af0efa6a93a058ea56a42a0e7b2`. Локальная сборка использует sibling-репозиторий через `includeBuild('../thaumcraft-4-reforged')`; CI проверяет ту же публичную ревизию в `.github/workflows/ci.yml`.
+- TC4R — обязательная зависимость. Текущая `main` собирается с официальным upstream-репозиторием `notlikethiss/thaumcraft-4-reforged` на точном исходном commit `a99e5083fafe27133e987bbdfa98d81b360ccb55` (после PR #75), Minecraft 26.3 / NeoForge 26.3.0.57-beta. Локальная сборка использует sibling-репозиторий через `includeBuild('../thaumcraft-4-reforged')`; CI checkout-ит и проверяет тот же SHA. Опубликованный TC4R 1.1.3 tag `26.3` (`99499a8ef6cf9af0efa6a93a058ea56a42a0e7b2`) остаётся базой уже выпущенного TH:R 0.1.0, но не содержит API, требуемые текущей `main`.
 - Основные слои: `src/main/java/dev/visfox/thaumichorizons/`, `src/main/java/dev/visfox/thaumichorizons/platform/`, `src/main/java/dev/visfox/thaumichorizons/client/platform/`, `src/main/java/dev/visfox/thaumichorizons/compat/` и `src/main/java/dev/visfox/thaumichorizons/compat/tc/`.
 
 ## Источники истины и приоритет
