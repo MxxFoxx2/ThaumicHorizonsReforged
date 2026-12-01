@@ -269,7 +269,7 @@ Recipe-key conventions (TC4R's `TcRecipes` map requires unique keys): multi-vari
 
 - The 40 recipe pages use the official host's standard `ResearchPage.Image` records as stable marker IDs under `textures/misc/creature_page/<research>/<index>.png` and `textures/misc/self_page/<research>/<index>.png`.
 - `CreatureInfusionResearchPageMixin` resolves each marker against `ThInfusionRecipes` and draws the result title, aspect costs, catalyst icons and instability. The marker pages are rendered by TH client code; they do not depend on the optional fork-only `ResearchPage.CreatureInfusion` type.
-- This renderer still requires live-client visual acceptance on official TC4R 1.1.3.
+- This renderer still requires live-client visual acceptance on the pinned upstream TC4R source revision.
 
 ## Curative Vat research structure
 

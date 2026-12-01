@@ -154,6 +154,14 @@ public class EntityGolemTH extends GolemBase {
     }
 
     @Override
+    public void configure(GolemType type, GolemSnapshot state) {
+        super.configure(type, state);
+        if (getHealth() > getMaxHealth()) {
+            setHealth(getMaxHealth());
+        }
+    }
+
+    @Override
     public GolemType getGolemType() {
         return GolemType.WOOD;
     }
